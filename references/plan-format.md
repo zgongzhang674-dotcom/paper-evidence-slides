@@ -66,6 +66,15 @@ Text:
 
 Optional font/color/bold/fill override the plan style. Use an added object only in inspected free space. Added objects have editable text, not rasterized lettering.
 
+Simple native diagram nodes and pointing arrows:
+
+```json
+{"type":"shape","shape":"rect","name":"Source-grounded node","text":"ACTUAL OPERATION","box":[1,2,2.5,0.65],"size":20,"fill":"EEF4F8","line_color":"172B4D","evidence":"E3"}
+{"type":"arrow","name":"Verified relation","start":[2.25,2.65],"end":[2.25,3.2],"line_width":2,"color":"172B4D","evidence":"E3"}
+```
+
+`shape` supports `rect`, `roundRect`, `ellipse`; its text is centered and editable. `arrow` is a native straight connector, with the arrowhead at `end`; `arrowhead:false` makes a line segment for a branch. Coordinates are slide inches, not source-image pixels. Connectors are placed geometrically, not attached to nodes: after moving a node, update incident endpoints. Use several segments for an inspected branch. Every node/arrow must cite evidence on the slide. Trace input/output, branch, merge and operation order against the source; arrow geometry alone cannot validate a mechanism. Keep a source locator and mark redrawn schematics. For plot callouts, place tips beside the actual curve/point and never cover data, axes or uncertainty. Text labels remain separate native text objects. Do not infer missing numeric coordinates or turn a source schematic into a measured result.
+
 Original source image:
 
 ```json
@@ -89,6 +98,8 @@ Native chart with editable embedded workbook:
 ```
 
 `chart_type` is `column` or `line`. Values are literal numbers from exact source data, not estimates from a picture. Category and series lengths must match. Categorical line charts space categories equally, so use another tool for numeric/irregular x axes. The chart has native axes/series, cached data and a small XLSX with source notes. Verify both the rendered chart and the embedded worksheet. This creates new literal-data workbooks; it must not replace an existing formula workbook that the task requires preserving. Do not omit error bars or a log scale by silently selecting a simpler chart. Use a source crop or another appropriate authoring tool when required details exceed this helper.
+
+`axis_number_format` optionally sets the native axis format; the default is `General`, checked in both LibreOffice and PowerPoint. Avoid an optional-decimal pattern that leaves a trailing decimal point in the actual renderer. Data labels retain the literal source values. The unit suffix is added once to series labels and workbook headers.
 
 For every displayed quantitative claim, include `facts` on its slide:
 

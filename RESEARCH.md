@@ -2,6 +2,8 @@
 
 日期：2026-12-11。题目：ppt-c7b80f0d / ARMI:2611.000071v2。
 
+本次版本1.2.0。此前1.0.0正式提交155575，最终74.6667（平台API量表100）；只收到总分与概括建议，无分项扣分依据。1.1.0未正式提交，其中改进整合进本版。研究、独立本地试跑及实际成品对照见 VALIDATION.md；本版发布时尚无官方成绩。
+
 ## 实际阅读的资料
 
 | 来源 | 阅读范围与核心思想 | 优点、边界及本题调整 |
@@ -13,6 +15,9 @@
 | [Microsoft PresentationML](https://learn.microsoft.com/en-us/office/open-xml/presentation/structure-of-a-presentationml-document) | 文档结构、slide/master/layout/theme/notes 关系。 | 据真实 presentation 顺序和 relationship 定位，保留原母版与主题；不能把 slideN 文件名当放映顺序。复杂动画等仍需目标软件验证。 |
 | [PyMuPDF 图片与裁剪](https://pymupdf.readthedocs.io/en/latest/recipes-images.html) | 页面渲染、clip、dpi、嵌入图片提取。 | 图表可能含矢量、图例和标题，优先裁剪原页完整图表并保存页码和 bbox；图像裁剪不冒充原生可编辑数据图。 |
 | [LibreOffice 转换参数](https://help.libreoffice.org/latest/en-US/text/shared/guide/convertfilters.html) | convert-to/outdir 与格式过滤器。 | 从最终 PPTX 实际导出 PDF，再逐页 PNG。记录版本、命令、失败日志；渲染通过不等同于科学正确，也不等同于已在 PowerPoint 播放。 |
+| [JSON Schema 对象语义](https://json-schema.org/understanding-json-schema/reference/object) / [python-jsonschema](https://python-jsonschema.readthedocs.io/en/stable/validate/) | 原始 schema 验证、properties 与 required 的区别、嵌套和条件规则。 | 不发明固定结果结构，不把可选字段强制为必填；描述性合同需人工核对语义，外部 schema 不静默联网获取。 |
+| [ResNet 作者原始报告](https://people.csail.mit.edu/kaiming/cvpr16resnet/cvpr2016_deep_residual_learning_kaiminghe.pdf) | 实际打开物理页9、13、16、18、21、26，与同论文汇报的问题、机制、结果页比较。 | 借鉴源图引导、直接曲线标注、单一主要结果与计算成本旁注。保留零基线和输入论文精度；作者稿与v1论文的COCO值及34层捷径配置呈现不同，不当作事实金标准。 |
+| [Alley 2024 科研汇报实例](https://science.osti.gov/-/media/bes/efrc/pdf/ECN/2024/Alley---DOE-BES-Reps-2024-Science-Comm-Webinar.pdf) | 物理页3、5，每页两张，实际查看研究故事、主张标题和视觉证据。 | 用主张和证据组织页序，口头说明放备注；不复制参考稿的视觉模板，也不声称复现其教育实验。 |
 
 ## 整合方案
 
@@ -26,11 +31,11 @@
 
 本地用清楚标注的合成科研材料验证新建、原稿修改、母版/主题保留、原生表格与备注、证据定位、真实 PDF/PNG、重复运行、错误输入拦截。可取得的公开 PDF仅验证实际解析，不作为预制正式答案。
 
-用相同模板、文本和软件比较直接生成的未审查候选与修正后产物，记录具体缺陷，限称机械检查/修订效果。与研究作品只作方法的定性对照。正式基础 Agent 与 Skill Agent 的质量、耗时和得分由平台提供，本地不编造。
+完成相同原论文、模板、语言、8分钟和7页约束下的两组独立Agent试跑，各一次：基础组不读取参赛Skill，Skill组读取冻结版本，均不看既有答案或作者PPT。逐张查看真实PPT导出页后，再对照上述作者报告和Alley实例的实际页面，之后才反馈修订。初试输出与反馈修订输出分别冻结。启动时间不同、共享机器、非官方DeepSeek重复实验，只报告具体差距和局限，不合成质量分或效率增益。
 
 ## 下载与次数
 
 - CLI 0.1.61；官网 install.sh 当前指向同版本，SHA256 为 e95c714d70d4e9f5875ec1ea55fefe512d3c56b53724b64e7d483031231f6648。
 - auth status: authenticated=true；不保存任何凭证。
 - 下载成功，datasets=[]。资源只有名称和类型，未提供可用链接。environment/resources.yaml、正式论文、模板和 3 个案例尚不可见。
-- 首次查询本题 attempt list：空列表、next_cursor=null。当前账号已用 0/5，正式提交前重新查询。
+- 首次查询本题 attempt list 为空；1.0.0随后占用第1次机会。此记录不代替当前配额，后续提交前由CLI重新核对。正式提交记录保存在本地题目台账，不把轮次或候选测试当成新的正式机会。

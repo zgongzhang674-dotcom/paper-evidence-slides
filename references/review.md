@@ -38,6 +38,16 @@ Write facts observed after inspection, for example:
 
 Do not prefill successful review results. If an important issue remains, save an honest partial result with affected slides and deliverables. Mechanical validity, scientific correctness, visual quality and official score are separate claims.
 
-## Replay and comparison
+## Compare actual academic artifacts
+
+If comparable public materials or author slides are available, inspect their actual pages alongside the final rendered pages. Prefer the same paper and comparable page roles (problem, mechanism, main result). Record the exact source URL and physical page. A tool README, paper abstract or successful render is not a visual-quality comparison. Do not replace required case evidence or template style with the comparator's content or branding.
+
+Check the following on the actual pages: whether a mechanism can be followed through a diagram; whether the result has a clear focal point; readable plot labels at presentation scale; accurate units and evaluation conditions; useful rather than redundant table/plot combinations; and visible source credit. Use source-derived diagrams or figures only when the source supports the arrows and relationships. Do not invent a mechanism to fill blank space. New schematics require source-grounded validation.
+
+Use qualitative findings when templates, audiences or content differ. Even a famous author's deck may have a truncated bar axis, rounded values or small text: retain the useful communication idea without copying a misleading or unsuitable choice. Preserve original numerical precision when appropriate, and explain transformations.
+
+Record concrete differences, corrections and remaining limits. A source crop retains provenance but its rasterized labels may remain less clear or editable than a well-drawn native diagram. If comparator access is unavailable, report that limitation honestly and perform the source/template review. Do not spend the runtime budget browsing broadly at the expense of the actual output contract.
+
+## Reproducibility
 
 Rebuild from the saved plan with the same template/source hashes and recorded software. The helper uses fixed ZIP timestamps for reproducibility. Compare slide order, text, evidence, template parts and rendered layout; some renderers include volatile PDF metadata, so identical PDF bytes are not required. For any baseline comparison use the same source, template, audience, page cap and software, and distinguish automated counts from human/Agent judgments. Do not infer official quality/efficiency improvement from a successful smoke test.

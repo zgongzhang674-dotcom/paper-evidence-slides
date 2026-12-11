@@ -11,9 +11,13 @@ def column(n):
         result = chr(65+r) + result
     return result
 
+def series_label(name, unit):
+    suffix = f' ({unit})' if unit else ''
+    return name if not suffix or name.rstrip().endswith(suffix) else name + suffix
+
 def workbook(categories, series, unit, source):
     # Literal, auditable data only. Formulas from an existing workbook are not replaced.
-    rows = [['Category'] + [s['name'] + (f' ({unit})' if unit else '') for s in series]]
+    rows = [['Category'] + [series_label(s['name'], unit) for s in series]]
     rows += [[cat] + [s['values'][i] for s in series] for i, cat in enumerate(categories)]
     rows += [[], ['Source', source]]
     sheet = E.Element(q('s:worksheet'), nsmap={None:NS['s']})
@@ -82,7 +86,7 @@ def add_chart(pkg, slidepart, rels, sid, spec, defaults):
     for idx,s in enumerate(series):
         ser=sub(graph,'c:ser');sub(ser,'c:idx',{'val':idx});sub(ser,'c:order',{'val':idx})
         col=column(idx+2)
-        label=s['name']+(f' ({unit})' if unit else '')
+        label=series_label(s['name'],unit)
         cached(sub(ser,'c:tx'),'str',f'Data!${col}$1',[label])
         pr=sub(ser,'c:spPr')
         if kind=='column':
@@ -109,7 +113,9 @@ def add_chart(pkg, slidepart, rels, sid, spec, defaults):
             sub(scale,'c:min',{'val':0})
         sub(axis,'c:delete',{'val':0});sub(axis,'c:axPos',{'val':position})
         if name=='valAx':
-            sub(axis,'c:majorGridlines');sub(axis,'c:numFmt',{'formatCode':'0.##','sourceLinked':0})
+            grid=sub(axis,'c:majorGridlines')
+            fill(sub(sub(grid,'c:spPr'),'a:ln',{'w':6350}),'D8DEE7')
+            sub(axis,'c:numFmt',{'formatCode':spec.get('axis_number_format','General'),'sourceLinked':0})
         sub(axis,'c:majorTickMark',{'val':'none'});sub(axis,'c:minorTickMark',{'val':'none'});sub(axis,'c:tickLblPos',{'val':'nextTo'})
         sub(axis,'c:crossAx',{'val':cross});sub(axis,'c:crosses',{'val':'autoZero'})
         if name=='catAx':

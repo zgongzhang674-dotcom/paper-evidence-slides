@@ -49,7 +49,7 @@ Inspect the deck in its actual presentation order, not by slide filename. Invent
 
 ## 2. Make the evidence and slide plan
 
-Read [plan-format.md](references/plan-format.md) before authoring the JSON plan. It is both a reproducible source and a slide-level audit target, **not** an official gold standard.
+Read [storyboard.md](references/storyboard.md) to check source coverage and the talk's argument, then [plan-format.md](references/plan-format.md) before authoring the JSON plan. The plan is a reproducible source and a slide-level audit target, **not** an official gold standard.
 
 Create a concise evidence ledger: source file/hash; physical PDF page and printed label when different; exact figure/table/section, panel or row; a short supporting quote or crop bbox; measurement, units, conditions; uncertainty. Distinguish the paper's own evidence from cited prior work, theoretical predictions and schematic illustrations. Only claim an improvement if the stated comparison supports it; preserve sample size, dataset split, baseline, uncertainty and important exclusions. Do not convert percentage-point differences into percent improvements or an association into causation.
 
@@ -69,7 +69,9 @@ The included builder preserves the original package, masters, layouts and theme,
 
 Fit content to the actual template slots. Prefer shorter wording, an appropriate layout or separating evidence within the permitted count. Preserve inherited title styling; only specify explicit overrides when the case permits them. Keep labels legible, consistent and outside data marks. If the source has several panels, select a complete panel with its legend, label the selected panel and retain a path to the full figure. Keep required footer/logo/page-number rules; do not paint over them. Check whether displayed slide numbers need updating after reordering.
 
-The helper covers ordinary text, source pictures, rectangular native tables and exact-data column/categorical-line charts. For scatter/log/error-bar plots, editable equations, diagrams, animation or a complex template feature, use a suitable installed authoring tool or extend the OOXML builder in the work directory. Preserve the actual template and source lineage, and verify the saved package and render. Do not force an unsupported case through a flat screenshot or silently omit its requirements. Imported source art may remain an image only when the case permits it; disclose editability at object level.
+Give the decisive exhibit enough space to explain the claim. Avoid placing a table and a chart of the same few values together unless they serve different required purposes. When the source supports a mechanism diagram, use it to explain relationships rather than leaving a method page as isolated bullets. Keep figure labels readable at the final displayed size: raise crop DPI if necessary (for example `--dpi 300` or higher after checking resolution), and inspect the real exported page. A larger bitmap does not add missing source detail. Add a visible concise source locator and a restrained callout when it improves interpretation without hiding required evidence or caveats.
+
+The helper covers ordinary text, source pictures, rectangular native tables, exact-data column/categorical-line charts, simple native diagram nodes and straight pointing arrows. For scatter/log/error-bar plots, editable equations, complex diagrams, animation or a complex template feature, use a suitable installed authoring tool or extend the OOXML builder in the work directory. Preserve the actual template and source lineage, and verify the saved package and render. Do not force an unsupported case through a flat screenshot or silently omit its requirements. Imported source art may remain an image only when the case permits it; disclose editability at object level.
 
 ## 4. Render, inspect and repair
 
@@ -87,6 +89,14 @@ Fix observed clipping, overflow, wrong references, unreadable type, stale templa
 ## 5. Finish the case contract
 
 Update `/app/output/result.json` in the exact original contract's field names/types and retain `case_id`. Include paths to the editable deck, final PDF/PNGs, per-page evidence and notes, actual source identifiers, status, uncertainties and change records in the required fields. Add supplemental keys only if the contract allows them; otherwise store extra details in sidecars. Resolve every artifact path, check file existence and JSON parseability, and verify nested requirements. When the contract is JSON Schema, run its validator if installed.
+
+```bash
+python "$S/scripts/contract.py" --case /input/case.json \
+  --result /app/output/result.json --output-dir /app/output \
+  --out /app/output/contract-check.json
+```
+
+This checks the **original** schema when supplied, or field presence for descriptive contracts, plus case ID and unambiguous output paths. Exit 1 means errors; exit 2 means manual contract review is still required. It never invents a replacement schema or certifies scientific completeness. Resolve every reported issue; do not remove contract fields to make a validator pass. For a contract that is descriptive or uses external references, inspect the supplied specification explicitly and record the manual check. Do not write `complete` merely because schema validation passed.
 
 Record source/template hashes, saved plan, used fonts and substitutions, software versions, actual render commands and modification history. Preserve a local copy of the source/template when permitted and required for replay; otherwise record the original path/hash and access limitations. `build-plan.json` plus the same inputs reproduces the deck. Claim only the target software/version actually tested. Return partial/failed with precise limits when essential source, software or output is absent. The platform supplies baseline comparisons and official scores; never manufacture them.
 

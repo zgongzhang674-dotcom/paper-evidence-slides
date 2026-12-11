@@ -14,9 +14,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from ooxml import Package, E, NS, REL, EMU, q, sub, el, xml, dump, digest, target, relpath, tree, texts, shape_id, shape_name, geometry, paragraphs, text_shape
+from ooxml import Package, E, NS, REL, EMU, q, sub, el, xml, dump, digest, target, relpath, tree, texts, shape_id, shape_name, geometry, paragraphs, text_shape, diagram_shape, arrow_shape
 
-VERSION = '1.0.0'
+VERSION = '1.2.0'
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
@@ -43,7 +43,7 @@ def fitz_module():
 
 def doctor():
     report = {'version': VERSION, 'python': sys.version, 'packages': {}, 'tools': {}, 'status': 'ok'}
-    for name in ('lxml', 'Pillow', 'PyMuPDF'):
+    for name in ('lxml', 'Pillow', 'PyMuPDF', 'jsonschema'):
         try:
             report['packages'][name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
@@ -152,7 +152,9 @@ def check_evidence(plan):
                     if doc.needs_pass:
                         errors.append(f'Encrypted source {sid}')
                         continue
-                    content[sid] = [p.get_text('text', sort=True) for p in doc]
+                    # Coordinate sorting can interleave two PDF columns. Both
+                    # exact extraction orders still refer to this same page.
+                    content[sid] = [(p.get_text('text', sort=True), p.get_text('text', sort=False)) for p in doc]
             except ImportError:
                 if shutil.which('pdftotext'):
                     r = run(['pdftotext', '-layout', str(p), '-'], limit=None)
@@ -187,7 +189,8 @@ def check_evidence(plan):
                 continue
             corpus = '\n'.join(corpus.splitlines()[start-1:stop])
         quote = e.get('quote', '')
-        if quote and corpus is not None and norm(quote) not in norm(corpus):
+        variants = corpus if isinstance(corpus, tuple) else (corpus,)
+        if quote and corpus is not None and not any(norm(quote) in norm(text) for text in variants):
             errors.append(f'{eid}: quote not found at declared source location; inspect OCR/columns or correct citation')
         if not quote and not e.get('bbox_points'):
             warnings.append(f'{eid}: no quote or crop coordinates; Agent must verify source visually')
@@ -257,6 +260,10 @@ def build(plan_path, out):
                 kind = item['type']
                 if kind == 'text':
                     obj = text_shape(sid, item.get('name', 'Body text'), item['text'], item['box'], item.get('font', default['font']), item.get('size', 20), item.get('color', default['color']), item.get('bold', False), item.get('fill'), item.get('bullets', False))
+                elif kind in {'shape', 'arrow'}:
+                    if item.get('evidence') not in s['evidence']:
+                        raise ValueError(f'Slide {i}: diagram node/arrow must cite evidence used on this slide')
+                    obj = diagram_shape(sid, item, default) if kind == 'shape' else arrow_shape(sid, item, default)
                 elif kind == 'image':
                     if item.get('evidence') not in s['evidence']:
                         raise ValueError(f'Slide {i}: image must cite evidence used on this slide')
@@ -416,6 +423,14 @@ def audit(deck, plan_path=None, render_path=None):
             errors.append('Plan/PPTX slide count mismatch')
         for i, (s, actual) in enumerate(zip(plan['slides'], info['slides']), 1):
             visible = norm('\n'.join(x['text'] for x in actual['shapes']))
+            # Chart labels and other Office-rendered text are not slide text boxes.
+            # Count only text from a successful render of this exact saved deck.
+            # Unrendered chart cache/workbook values alone do not prove visibility.
+            if render_path:
+                rendered = read(render_path)
+                pages = rendered.get('text_per_page', [])
+                if rendered.get('status') == 'rendered' and rendered.get('deck_sha256') == report['sha256'] and i <= len(pages):
+                    visible += '\n' + norm(pages[i - 1])
             for fact in s.get('facts', []):
                 if str(fact['display']) not in visible:
                     errors.append(f'Slide {i}: declared displayed fact absent: {fact["display"]}')

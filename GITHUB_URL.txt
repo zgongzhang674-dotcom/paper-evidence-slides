@@ -1,2 +1,2 @@
-https://github.com/zgongzhang674-dotcom/paper-evidence-slides
+https://github.com/zgongzhang674-dotcom/paper-evidence-slides/tree/v1.2.0
 SKILL.md

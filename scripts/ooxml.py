@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import io
+import math
 import posixpath
 import zipfile
 from pathlib import Path
@@ -163,6 +164,55 @@ def text_shape(sid, name, value, box, font='DejaVu Sans', size=20, color='172B4D
     sub(sub(body, 'a:bodyPr', {'wrap': 'square', 'lIns': 0, 'rIns': 0, 'tIns': 0, 'bIns': 0, 'anchor': 't'}), 'a:noAutofit')
     sub(body, 'a:lstStyle')
     paragraphs(body, value, font, size, color, bold, bullets)
+    return sp
+
+def diagram_shape(sid, item, default):
+    """Simple editable source-grounded nodes; no automatic scientific layout."""
+    kind = item.get('shape', 'rect')
+    if kind not in {'rect', 'roundRect', 'ellipse'}:
+        raise ValueError('shape must be rect, roundRect or ellipse')
+    sp = text_shape(sid, item.get('name', 'Diagram node'), item.get('text', ''), item['box'], item.get('font', default['font']), item.get('size', 20), item.get('color', default['color']), item.get('bold', False), item.get('fill'))
+    sp.find('p:spPr/a:prstGeom', NS).set('prst', kind)
+    pr = sp.find('p:spPr', NS)
+    pr.remove(pr.find('a:ln', NS))
+    width = float(item.get('line_width', 1.5))
+    if not math.isfinite(width) or width <= 0:
+        raise ValueError('line_width must be finite and positive')
+    ln = sub(pr, 'a:ln', {'w': round(width * 12700)})
+    fill(ln, item.get('line_color', default['color']))
+    bp = sp.find('p:txBody/a:bodyPr', NS)
+    bp.set('anchor', 'ctr')
+    for k in ('lIns', 'rIns', 'tIns', 'bIns'):
+        bp.set(k, str(round(0.06 * EMU)))
+    for pp in sp.findall('p:txBody/a:p/a:pPr', NS):
+        pp.set('algn', 'ctr')
+    return sp
+
+def arrow_shape(sid, item, default):
+    """Straight editable connector from start to end, in slide inches."""
+    start, end = item['start'], item['end']
+    if len(start) != 2 or len(end) != 2 or not all(isinstance(v, (int,float)) and math.isfinite(v) for v in [*start,*end]):
+        raise ValueError('arrow start/end must be two finite coordinates')
+    x1, y1 = start; x2, y2 = end
+    if start == end:
+        raise ValueError('arrow endpoints must differ')
+    width = float(item.get('line_width', 2))
+    if not math.isfinite(width) or width <= 0:
+        raise ValueError('line_width must be finite and positive')
+    sp = el('p:cxnSp')
+    nv = sub(sp, 'p:nvCxnSpPr')
+    sub(nv, 'p:cNvPr', {'id':sid, 'name':item.get('name', 'Evidence arrow')})
+    sub(nv, 'p:cNvCxnSpPr'); sub(nv, 'p:nvPr')
+    pr = sub(sp, 'p:spPr')
+    xf = sub(pr, 'a:xfrm', {'flipH':'1' if x2<x1 else '0', 'flipV':'1' if y2<y1 else '0'})
+    sub(xf, 'a:off', {'x':round(min(x1,x2)*EMU),'y':round(min(y1,y2)*EMU)})
+    sub(xf, 'a:ext', {'cx':round(abs(x2-x1)*EMU),'cy':round(abs(y2-y1)*EMU)})
+    sub(sub(pr, 'a:prstGeom', {'prst':'line'}), 'a:avLst')
+    ln = sub(pr, 'a:ln', {'w':round(width*12700)})
+    fill(ln, item.get('color', default['color']))
+    sub(ln, 'a:prstDash', {'val':'solid'})
+    sub(ln, 'a:headEnd', {'type':'none'})
+    sub(ln, 'a:tailEnd', {'type':'triangle' if item.get('arrowhead',True) else 'none'})
     return sp
 
 class Package:
